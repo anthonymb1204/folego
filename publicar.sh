@@ -15,6 +15,7 @@ sleep 1
 powershell.exe -NoProfile -Command "Set-Location -LiteralPath '$(cygpath -w "$PWD")'; cmd /c .\\build.bat; if (-not (Test-Path .\\Folego.exe)) { exit 1 }"
 VER=$(powershell.exe -NoProfile -Command "(Get-Item -LiteralPath '$(cygpath -w "$PWD")\\Folego.exe').VersionInfo.ProductVersion" | tr -d '\r')
 [ "$VER" = "$V" ] || { echo "versão compilada ($VER) diferente de $V"; exit 1; }
+./android/build-apk.sh "$V"
 
 TITULO=$(head -1 "$N")
 CORPO=$(tail -n +2 "$N")
@@ -28,6 +29,6 @@ EOF
 git push -q
 SHA=$(git rev-parse HEAD)
 
-TMP="${TMPDIR:-/tmp}/folego-$V"; mkdir -p "$TMP"; cp Folego.exe "$TMP/Folego.exe"
-printf '%s\n\nBaixe o **Folego.exe** e dê dois cliques: não precisa instalar nada.\n' "$CORPO" > "$TMP/notas.md"
-gh release create "v$V" "$TMP/Folego.exe" -R anthonymb1204/folego --target "$SHA" --title "Fôlego $V" --latest --notes-file "$TMP/notas.md"
+TMP="${TMPDIR:-/tmp}/folego-$V"; mkdir -p "$TMP"; cp Folego.exe "$TMP/Folego.exe"; cp android/out/Folego.apk "$TMP/Folego.apk"
+printf '%s\n\nBaixe o **Folego.exe** e dê dois cliques: não precisa instalar nada.\n\nNo celular Android: baixe o **Folego.apk** e instale.\n' "$CORPO" > "$TMP/notas.md"
+gh release create "v$V" "$TMP/Folego.exe" "$TMP/Folego.apk" -R anthonymb1204/folego --target "$SHA" --title "Fôlego $V" --latest --notes-file "$TMP/notas.md"
